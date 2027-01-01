@@ -66,6 +66,32 @@ class OCRTests(unittest.IsolatedAsyncioTestCase):
             unsupported = await self.upload("image", "unsupported.png", encode_image(image, "GIF"))
         self.assertEqual(unsupported.json()["detail"]["code"], "invalid_image")
 
+    async def test_tiff_disguised_as_png_is_rejected_before_ocr(self) -> None:
+        # Only the permitted decoders may open an untrusted upload, regardless
+        # of its extension or claimed MIME type (Pillow CVE-2026-137940).
+        with Image.new("I", (32, 32), 1000) as image:
+            payload = encode_image(image, "TIFF")
+        with patch("app.services.images.recognize") as recognize:
+            response = await self.client.post("/api/extract-image", files={
+                "file": ("disguised.png", payload, "image/png"),
+            })
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(response.json()["detail"]["code"], "invalid_image")
+        recognize.assert_not_called()
+
+    async def test_16bit_png_is_normalized_to_grayscale_for_ocr(self) -> None:
+        with Image.new("I;16", (32, 32), 1000) as image:
+            payload = encode_image(image)
+
+        def check_preprocessing(image, deadline):
+            with preprocess(image) as prepared:
+                self.assertEqual(prepared.mode, "L")
+            return "Company: Cedar Research"
+
+        with patch("app.services.images.recognize", side_effect=check_preprocessing):
+            response = await self.upload("image", "16-bit.png", payload)
+        self.assertEqual(response.status_code, 200, response.text)
+
     async def test_corruption_and_resolution_limit(self) -> None:
         corrupt = await self.upload("image", "broken.png", b"not an image")
         self.assertEqual(corrupt.json()["detail"]["code"], "invalid_image")

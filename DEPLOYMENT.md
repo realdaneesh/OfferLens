@@ -44,7 +44,7 @@ On an ARM64 host, build with `docker build --platform linux/arm64 -f backend/Doc
 
 ### Phase 10C release probe (native Windows, 1 January 2027)
 
-Run `cd backend; .\.venv\Scripts\python.exe -m scripts.release_probe` to repeat the generated-document checks and 32-request text batches. The aggregate-only output is [phase10c-local.json](backend/benchmarks/phase10c-local.json). This ran a fresh production-configured Uvicorn worker on Windows 11 with 12 logical CPUs, **not** in Docker. Startup to healthy response was **5.63 s**; warm worker RSS was **307.16 MiB**. A generated text PDF extracted successfully and the local MiniLM classified its text (`classification_status=model`, 20.99 ms reported inference). Windows Tesseract is absent: both scanned PDF and PNG OCR returned the expected `503 ocr_unavailable`, so actual OCR time and memory were **not measured in Phase 10C**.
+The original Phase 10C generated-document checks and 32-request text batches are recorded in [phase10c-local.json](backend/benchmarks/phase10c-local.json). This ran a fresh production-configured Uvicorn worker on Windows 11 with 12 logical CPUs, **not** in Docker. Startup to healthy response was **5.63 s**; warm worker RSS was **307.16 MiB**. A generated text PDF extracted successfully and the local MiniLM classified its text (`classification_status=model`, 20.99 ms reported inference). Windows Tesseract is absent: both scanned PDF and PNG OCR returned the expected `503 ocr_unavailable`, so actual OCR time and memory were **not measured in Phase 10C**.
 
 | Clients | Success / 32 | Model responses | Rules fallbacks | Success req/s | Mean / p95 response ms | CPU cores used | Peak RSS MiB |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -55,6 +55,48 @@ Run `cd backend; .\.venv\Scripts\python.exe -m scripts.release_probe` to repeat 
 | 16 | 8; 24 HTTP 503 | 7 | 1 `model_busy` | 8.68 | 165 / 712 | 2.09 | 317.99 |
 
 At 16 clients, fast overload responses lower the overall mean; model-serving responses had 854 ms p95. The same probe confirmed `413` for excessive text and a >5 MiB PDF, `422` for malformed PDF, exact-origin CORS, `Cache-Control: no-store`, and [200, 200, 200, 429] with `Retry-After: 60` under a three-analysis-per-minute setting. The synthetic private sentinel was absent from API responses and captured worker logs. Backend tests cover sanitized `504` timeout response paths; a deliberately stalled PDF/OCR operation was not live-timed here. CPU is process CPU time divided by elapsed time, and RSS is sampled worker memory; image size and container resource use remain unmeasured. This benchmark is a different run from Phase 9, so its numbers are not a controlled before/after comparison.
+
+### Phase 10D native Linux verification (1 January 2027)
+
+The archived Phase 10C commit `b286f58` was tested on a native x86_64 Linux worker with Python 3.12.16, the pinned direct backend dependencies, and Tesseract 5.5.0 (`eng` and `osd` installed). All three official MiniLM assets were provisioned by `ml.download_model` and verified against the pinned SHA-256 hashes. This is **not** the Python 3.13 Docker image or a native ARM64 host.
+
+From `backend/`, with the dependencies and assets installed:
+
+```bash
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_THREAD_LIMIT=1 TOKENIZERS_PARALLELISM=false python -m scripts.release_probe --require-ocr --output benchmarks/phase10d-native-linux.json
+```
+
+The probe now honors `--require-ocr` for local runs, checks the expected synthetic company name in the OCR result when required, records end-to-end OCR latency, and saves JSON for both local and external runs only when `--output` is given. This prevents overwriting the historical Windows benchmark and removes the incorrect Windows-only label for native runs.
+
+Measured results: [phase10d-native-linux.json](backend/benchmarks/phase10d-native-linux.json).
+
+| Check | Result |
+| --- | --- |
+| Backend unit/integration tests | 71 passed, none skipped |
+| Actual Tesseract image, scanned PDF and mixed-PDF integration | Passed; corrected OCR text was analysable |
+| Native PDF and MiniLM inference | HTTP 200, model classification; 20.104 ms reported inference on fixture |
+| Scanned PDF OCR | HTTP 200, 2.696 s end-to-end |
+| PNG OCR | HTTP 200, 1.262 s end-to-end |
+| Startup / ready worker RSS | 5.248 s / 406.72 MiB |
+| Peak sampled worker RSS during text load | 423.47 MiB (not OCR process-tree or container memory) |
+| Limits, malformed PDF, CORS, no-store, log sentinel | Passed |
+| Rate limit | 200, 200, 200, 429; Retry-After 60 |
+| Frontend tests / lint / production build | 6 passed / passed / passed |
+| Dependency audit | npm: 0 advisories; installed Python environment: 1 Pillow advisory, no fix listed |
+
+| Text clients | Success / 32 | Model responses | Successful requests/s | Response p95 ms |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 32 | 32 | 4.57 | 361 |
+| 2 | 32 | 32 | 7.57 | 492 |
+| 4 | 32 | 31 | 6.60 | 769 |
+| 8 | 32 | 30 | 6.63 | 1390 |
+| 16 | 8 | 7 | 8.71 | 734 |
+
+At 16 clients, the other 24 requests returned HTTP 503; fast rejected requests lower aggregate latency (model-serving p95 was 848 ms). These native Linux timings are not a controlled comparison with Windows, nor a capacity guarantee. No fresh browser regression, live deliberately stalled OCR/PDF timeout, Docker resource measurement or ARM64 run was performed in Phase 10D.
+
+**Pillow release blocker:** Pillow 13.0.0 is still the newest version obtainable from the checked package index. The installed package audit reported CVE-2026-137940 with no fixed version. Regression tests now verify that a TIFF disguised as PNG is rejected before OCR and a valid 16-bit PNG is normalized into grayscale for OCR. These tests confirm the existing mitigation boundary, not a patched Pillow installation. Do not claim the dependency vulnerability is resolved. Upgrade and re-run audits and regression tests when a fixed and installable release is available; otherwise explicitly review and document the release-risk decision before public deployment.
+
+Docker CLI/daemon and Podman were not present in the Phase 10D Linux environment. Container image validation remains pending, along with licensing decisions, live public HTTPS/ingress verification and native ARM64 measurements. No deployment or paid resources were created.
 
 ### Container verification when a Docker daemon is available
 
@@ -106,7 +148,7 @@ At 16 clients, fast 503 responses lower the overall mean. The optimized worker u
 
 The backend accepts exact HTTP(S) CORS origins only and requires HTTPS origins in production. Company Check validates public domains, uses bounded DNS/RDAP requests, and prevents private-address and redirect-based SSRF paths. API errors do not echo document contents. The archive branch `archive/supabase-phase10a` preserves the former account implementation locally; the active branch has no Supabase dependency, SQL migration or account route.
 
-The Phase 10C re-audit found **zero npm advisories** and one Pillow 13.0.0 advisory, [CVE-2026-137940](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9). The advisory database reported no available fix; [Pillow upstream](https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9) names 13.1.0 as patched, but that release was not available in the checked package index on 1 January 2027. Its reported trigger involves TIFF mode-I and ImageMath; OfferLens accepts PNG/JPEG/WebP and does not call ImageMath. Recheck and update Pillow when a fixed release is available. Source-derived evaluation paraphrases and raw example-level reports remain excluded from Git pending redistribution review. The supplied cinematic PNG assets need ownership/publication confirmation. A public source-code license has not been selected.
+Both the Phase 10C re-audit and Phase 10D installed-environment audit found **zero npm advisories** and one Pillow 13.0.0 advisory, [CVE-2026-137940](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9). The advisory database reported no available fix; [Pillow upstream](https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9) names 13.1.0 as patched, but that release was not available in the checked package index on 1 January 2027. Its reported trigger involves TIFF mode-I and ImageMath; OfferLens accepts PNG/JPEG/WebP and does not call ImageMath. Recheck and update Pillow when a fixed release is available. Source-derived evaluation paraphrases and raw example-level reports remain excluded from Git pending redistribution review. The supplied cinematic PNG assets need ownership/publication confirmation. A public source-code license has not been selected.
 
 ## Release smoke checklist
 
@@ -116,4 +158,4 @@ The Phase 10C re-audit found **zero npm advisories** and one Pillow 13.0.0 advis
 4. Reload each active route at desktop and mobile widths. Confirm old account routes are 404, no Supabase bundle/config/network calls occur, and no offer text enters localStorage or sessionStorage.
 5. Send synthetic sensitive sentinel text through the API, inspect proxy logs and temporary storage, and verify that the server does not persist the document.
 
-Current blockers: Docker Desktop has no available daemon and WSL is absent in this workspace, so image build, container health, container OCR/MiniLM and ARM64 runtime remain unverified; the real Tesseract integration test skips without a local executable; public asset and source-derived dataset rights and a source license need review; the unresolved Pillow advisory needs a release-time decision. Live TLS/hosting, reverse-proxy body/logging controls and production edge rate limits also remain unverified. No deployment, GitHub push or paid resource creation has occurred.
+Current blockers: Docker Desktop has no available daemon and WSL is absent in this workspace, so image build, container health, container OCR/MiniLM and ARM64 runtime remain unverified; native Linux Tesseract integration now passes but container OCR remains unverified; public asset and source-derived dataset rights and a source license need review; the unresolved Pillow advisory needs a release-time decision. Live TLS/hosting, reverse-proxy body/logging controls and production edge rate limits also remain unverified. No deployment, GitHub push or paid resource creation has occurred.

@@ -114,7 +114,8 @@ def check_document_routes(client: httpx.Client, *, require_ocr: bool, origin: st
     if require_ocr:
         assert scanned.status_code == 200 and scanned.json()["pages"][0]["method"] == "ocr", scanned.text
         assert image_result.status_code == 200 and image_result.json()["pages"][0]["method"] == "ocr", image_result.text
-        assert scanned.json()["text"].strip() and image_result.json()["text"].strip()
+        assert "Cedar Research" in scanned.json()["text"], scanned.text
+        assert "Cedar Research" in image_result.json()["text"], image_result.text
 
     oversized_text = client.post("/api/analyse-text", json={"text": "x" * 100_001})
     oversized_pdf = client.post("/api/extract-pdf", files={"file": (
@@ -136,12 +137,13 @@ def check_document_routes(client: httpx.Client, *, require_ocr: bool, origin: st
 
     return {
         "native_pdf": native.status_code,
+        "ocr_required": require_ocr,
         "model_status": analysis.json()["classification_status"],
         "model_inference_ms": analysis.json()["model_inference_ms"],
-        "scanned_pdf": {"status": scanned.status_code, "method_or_code": (
+        "scanned_pdf": {"status": scanned.status_code, "elapsed_ms": round(scanned.elapsed.total_seconds() * 1000, 2), "method_or_code": (
             scanned.json()["pages"][0]["method"] if scanned.status_code == 200 else scanned.json()["detail"]["code"]
         )},
-        "image_ocr": {"status": image_result.status_code, "method_or_code": (
+        "image_ocr": {"status": image_result.status_code, "elapsed_ms": round(image_result.elapsed.total_seconds() * 1000, 2), "method_or_code": (
             image_result.json()["pages"][0]["method"] if image_result.status_code == 200 else image_result.json()["detail"]["code"]
         )},
         "text_size_status": oversized_text.status_code,
@@ -154,9 +156,9 @@ def check_document_routes(client: httpx.Client, *, require_ocr: bool, origin: st
     }
 
 
-def run_local(output: Path) -> dict:
+def run_local(*, require_ocr: bool = False) -> dict:
     with local_worker() as (client, process, startup_ms, log):
-        readiness = check_document_routes(client, require_ocr=False)
+        readiness = check_document_routes(client, require_ocr=require_ocr)
         payload = "\n".join(row.text for row in read_split("validation")[:20])
         warm = client.post("/api/analyse-text", json={"text": payload})
         assert warm.status_code == 200 and warm.json()["classification_status"] == "model"
@@ -176,7 +178,7 @@ def run_local(output: Path) -> dict:
         rate_log_text = rate_log.read().decode("utf-8", errors="replace")
 
     result = {
-        "scope": "Native Windows worker, not Docker; generated test documents only.",
+        "scope": "Native worker, not Docker; generated test documents only.",
         "platform": platform.platform(),
         "logical_cpus": psutil.cpu_count(),
         "startup_to_health_ms": startup_ms,
@@ -186,8 +188,6 @@ def run_local(output: Path) -> dict:
         "rate_limit": rate,
         "private_sentinel_absent_from_worker_logs": "PRIVATE_OFFER_SENTINEL_10C" not in log_text + rate_log_text,
     }
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     return result
 
 
@@ -197,7 +197,7 @@ if __name__ == "__main__":
     parser.add_argument("--origin", default=ORIGIN, help="Expected allowed CORS origin for --url")
     parser.add_argument("--require-ocr", action="store_true", help="Fail unless scanned PDF and image OCR succeed")
     parser.add_argument("--benchmark", action="store_true", help="Run 32 text requests at 1, 2, 4, 8 and 16 clients")
-    parser.add_argument("--output", type=Path, default=ROOT / "benchmarks" / "phase10c-local.json")
+    parser.add_argument("--output", type=Path, help="Write the aggregate JSON to this path; defaults to stdout only")
     args = parser.parse_args()
     if args.url:
         with httpx.Client(base_url=args.url, timeout=75, trust_env=False) as client:
@@ -208,5 +208,9 @@ if __name__ == "__main__":
                 result["concurrency"] = [scenario(client, None, payload, level, 32)
                                          for level in (1, 2, 4, 8, 16)]
     else:
-        result = run_local(args.output)
-    print(json.dumps(result, indent=2))
+        result = run_local(require_ocr=args.require_ocr)
+    rendered = json.dumps(result, indent=2) + "\n"
+    if args.output:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(rendered, encoding="utf-8")
+    print(rendered, end="")
