@@ -11,11 +11,11 @@
     "build": "tsc --noEmit && vite build",
     "lint": "eslint .",
     "test": "node --experimental-strip-types --test",
+    "smoke:browser": "node scripts/browser-release-smoke.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "^6.0.1",
-    "@supabase/supabase-js": "^2.121.0",
     "lucide-react": "^0.468.0",
     "motion": "^12.0.0",
     "react": "^19.0.0",

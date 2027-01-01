@@ -4,7 +4,7 @@ import type { FormEvent } from 'react'
 import { CompanyCheckError, emptyCompanyCheck, submitCompanyCheck } from '../api/companyCheck'
 import type { CheckStatus, CompanyCheckInput, CompanyCheckReport } from '../api/companyCheck'
 import './company-check.css'
-import { SaveHistory } from './SaveHistory'
+import { ExportReport } from './ExportReport'
 
 const fields = [
   { name: 'company_name', label: 'Company name', placeholder: 'Legal company name', maxLength: 160 },
@@ -31,15 +31,15 @@ function SourceLink({ name, url }: { name: string; url: string }) {
   return <a className="company-source-link" href={url} target="_blank" rel="noopener noreferrer">{name}<ArrowUpRight size={15} aria-hidden="true" /></a>
 }
 
-export function CompanyCheckPanel({ initialValues, savedReport, onReport }: {
+export function CompanyCheckPanel({ initialValues, currentReport, onReport }: {
   initialValues?: CompanyCheckInput
-  savedReport?: CompanyCheckReport | null
+  currentReport?: CompanyCheckReport | null
   onReport?: (report: CompanyCheckReport | null) => void
 }) {
   const id = useId()
   const [input, setInput] = useState(initialValues ?? emptyCompanyCheck)
   const [localReport, setLocalReport] = useState<CompanyCheckReport | null>(null)
-  const report = onReport ? savedReport ?? null : localReport
+  const report = onReport ? currentReport ?? null : localReport
   const setReport = onReport ?? setLocalReport
   const [error, setError] = useState<CompanyCheckError | null>(null)
   const [pending, setPending] = useState(false)
@@ -130,7 +130,7 @@ export function CompanyCheckPanel({ initialValues, savedReport, onReport }: {
             Verification report{report.company_name && ` for ${report.company_name}`}
           </PanelHeading>
           <p className="report-note">These results describe individual checks. They cannot establish that a company, recruiter or offer is genuine.</p>
-          <SaveHistory kind="company_check" report={report} />
+          <ExportReport kind="company_check" report={report} />
           <ul className="company-evidence">
             {report.checks.map(({ check, status, observed, source, source_url, limitations, next_action }, index) => (
               <li className="report-finding" key={`${index}-${check}`}>

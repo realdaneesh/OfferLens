@@ -16,7 +16,7 @@ export function LandingPage() {
               <Link className="button button-primary" to="/analyse">Analyse your offer <ArrowRight aria-hidden="true" /></Link>
               <Link className="button button-secondary" to="/sample-report"><Play aria-hidden="true" /> View sample report</Link>
             </div>
-            <p className="hero-note">Explore the sample without signing up.</p>
+            <p className="hero-note">Explore the sample without uploading a document.</p>
           </div>
           <OfferPreview />
         </div>

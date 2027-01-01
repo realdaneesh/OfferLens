@@ -3,16 +3,16 @@ import { Link } from 'react-router'
 import type { CompletedAnalysis } from '../api/analysis'
 import { AnalysisReport } from '../components/AnalysisReport'
 import { OfferInput } from '../components/OfferInput'
-import { SaveHistory } from '../components/SaveHistory'
+import { ExportReport } from '../components/ExportReport'
 
-export function AnalysePage({ report, onReport, savedOffers, onCompare }: {
+export function AnalysePage({ report, onReport, comparisonOffers, onCompare }: {
   report: CompletedAnalysis | null
   onReport: (report: CompletedAnalysis | null) => void
-  savedOffers: (CompletedAnalysis | null)[]
+  comparisonOffers: (CompletedAnalysis | null)[]
   onCompare: (offer: CompletedAnalysis) => void
 }) {
-  const added = report !== null && savedOffers.includes(report)
-  const full = savedOffers.every(Boolean)
+  const added = report !== null && comparisonOffers.includes(report)
+  const full = comparisonOffers.every(Boolean)
   return (
     <div className="wrapper subpage analyse-workspace">
       <Link className="back-link" to="/"><ArrowLeft size={18} aria-hidden="true" /> Back to home</Link>
@@ -23,7 +23,7 @@ export function AnalysePage({ report, onReport, savedOffers, onCompare }: {
       <OfferInput showSample onReset={() => onReport(null)} onComplete={onReport} />
       {report && <AnalysisReport analysis={report} actions={(
         <div className="analysis-actions">
-          <SaveHistory kind="analysis" offer={report} />
+          <ExportReport kind="analysis" offer={report} />
           {added || full ? (
             <Link to="/compare" className="button button-secondary">Open comparison <ArrowUpRight size={18} aria-hidden="true" /></Link>
           ) : (

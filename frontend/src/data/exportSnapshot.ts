@@ -1,10 +1,10 @@
 import type { CompletedAnalysis, Passage } from '../api/analysis'
 import type { ComparisonOffers, Priority } from './comparison'
 
-export interface SavedDetail { value: string; excerpt?: string }
-export interface SavedReport {
+export interface ExportDetail { value: string; excerpt?: string }
+export interface ExportedReport {
   title: string
-  details: Record<string, SavedDetail | null>
+  details: Record<string, ExportDetail | null>
   concerns: { category: string; explanation: string; question: string; excerpt?: string }[]
   financial_obligations: { kind: string; amount?: string; condition?: string; duration?: string; excerpt?: string }[]
   terms: Record<string, { value: string; state: string; annual_equivalent?: string; excerpt?: string }[]>
@@ -13,13 +13,13 @@ export interface SavedReport {
   classification_status: 'model' | 'rules_only'
   fallback_reason: 'model_unavailable' | 'model_busy' | 'model_error' | null
 }
-export interface SavedComparison { offers: (SavedReport | null)[]; priorities: Priority[] }
+export interface ExportedComparison { offers: (ExportedReport | null)[]; priorities: Priority[] }
 
 function excerpt(passage: Passage | null | undefined, include: boolean) {
   return include && passage?.text ? Array.from(passage.text).slice(0, 600).join('') : undefined
 }
 
-export function snapshotReport(offer: CompletedAnalysis, includeEvidence: boolean): SavedReport {
+export function snapshotReport(offer: CompletedAnalysis, includeEvidence: boolean): ExportedReport {
   const { details, concerns, financial_obligations = [], comparison_terms = {} } = offer.result
   return {
     title: [details.company_name?.value, details.job_title?.value].filter(Boolean).join(' · ') || 'Untitled offer',
@@ -39,6 +39,6 @@ export function snapshotReport(offer: CompletedAnalysis, includeEvidence: boolea
   }
 }
 
-export function snapshotComparison(offers: ComparisonOffers, priorities: Priority[], includeEvidence: boolean): SavedComparison {
+export function snapshotComparison(offers: ComparisonOffers, priorities: Priority[], includeEvidence: boolean): ExportedComparison {
   return { offers: offers.map((offer) => offer ? snapshotReport(offer, includeEvidence) : null), priorities }
 }

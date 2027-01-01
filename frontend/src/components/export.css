@@ -1,0 +1,7 @@
+.report-export { margin-block: 14px; }
+.report-export-options { display: grid; gap: 13px; max-width: 650px; margin-top: 12px; padding: clamp(18px, 2vw, 28px); }
+.report-export-options h3 { margin: 0; font-size: 20px; font-weight: 800; }
+.report-export-check { display: flex; gap: 9px; align-items: start; line-height: 1.5; }
+.report-export-check input { margin-top: 5px; accent-color: var(--accent); }
+.report-export-actions { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: 3px; }
+.report-export-actions .button { font-size: 15px; min-height: 40px; }

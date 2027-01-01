@@ -101,6 +101,7 @@ main:focus, .page-section:focus { outline: none; }
 .desktop-nav a, .mobile-nav a:not(.button), .footer-top nav a, .back-link { transition: color 160ms ease; }
 .desktop-nav a:hover, .mobile-nav a:not(.button):hover, .footer-top nav a:hover, .back-link:hover { color: var(--accent); }
 .nav-cta { justify-self: end; }
+.nav-action { justify-self: end; display: flex; align-items: center; }
 .menu-toggle, .mobile-nav { display: none; }
 
 .button {

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import type { CompletedAnalysis, Passage } from '../api/analysis'
 import { OfferInput } from '../components/OfferInput'
-import { SaveHistory } from '../components/SaveHistory'
+import { ExportReport } from '../components/ExportReport'
 import { annualRateText, compareOffer, offerLetters, offerSlots, priorities, priorityNotes, rows } from '../data/comparison'
 import type { ComparisonCell, ComparisonOffers, OfferSlot, Priority, RowKey } from '../data/comparison'
 import './compare.css'
@@ -170,7 +170,7 @@ export function ComparePage({ offers, selectedPriorities, onPriorities, onSave }
               ))}
             </fieldset>
             <p className="compare-method report-note">Annualized rates compare explicit monthly and yearly pay in the stated currency. CTC and take-home pay are different pay bases. A lack of detected concerns does not establish safety.</p>
-            <SaveHistory kind="comparison" offers={offers} priorities={selectedPriorities} />
+            <ExportReport kind="comparison" offers={offers} priorities={selectedPriorities} />
             {columns.length > 1 && <p className="compare-swipe report-note">Scroll the table sideways to see all offers.</p>}
             <div className="compare-scroll" role="region" aria-label="Side-by-side offers" tabIndex={0}>
               <table data-offers={columns.length}>

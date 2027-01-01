@@ -11,7 +11,7 @@ export function CompanyCheckPage({ report, onReport }: { report: CompanyCheckRep
         <h1>Company Check</h1>
         <p>Compare the recruiter’s email domain with the company’s website, review public domain records, and find the official registration checks.</p>
       </header>
-      <CompanyCheckPanel savedReport={report} onReport={onReport} />
+      <CompanyCheckPanel currentReport={report} onReport={onReport} />
     </div>
   )
 }
