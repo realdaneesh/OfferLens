@@ -26,7 +26,7 @@ def percentile(values, quantile):
 
 def scenario(client, process, payload, concurrency, requests):
     stop = Event()
-    samples = [process.memory_info().rss]
+    samples = [process.memory_info().rss] if process is not None else []
 
     def monitor():
         while not stop.wait(0.02):
@@ -48,18 +48,20 @@ def scenario(client, process, payload, concurrency, requests):
             return {"status": None, "model": False, "model_ms": None, "fallback": None,
                     "latency_ms": (perf_counter() - started) * 1000}
 
-    sampler = Thread(target=monitor, daemon=True)
-    sampler.start()
-    cpu_before = process.cpu_times()
+    sampler = Thread(target=monitor, daemon=True) if process is not None else None
+    if sampler is not None:
+        sampler.start()
+    cpu_before = process.cpu_times() if process is not None else None
     started = perf_counter()
     try:
         with ThreadPoolExecutor(max_workers=concurrency) as pool:
             results = list(pool.map(request, range(requests)))
     finally:
         stop.set()
-        sampler.join()
+        if sampler is not None:
+            sampler.join()
     wall = perf_counter() - started
-    cpu_after = process.cpu_times()
+    cpu_after = process.cpu_times() if process is not None else None
     latencies = [row["latency_ms"] for row in results]
     classified = [row["latency_ms"] for row in results if row["model"]]
     model_ms = [row["model_ms"] for row in results if row["model_ms"] is not None]
@@ -81,8 +83,8 @@ def scenario(client, process, payload, concurrency, requests):
         "model_responses_per_second": round(len(classified) / wall, 2),
         "worker_cpu_cores_used": round(
             (cpu_after.user + cpu_after.system - cpu_before.user - cpu_before.system) / wall, 2,
-        ),
-        "peak_sampled_worker_rss_mib": round(max(samples) / MIB, 2),
+        ) if cpu_before is not None and cpu_after is not None else None,
+        "peak_sampled_worker_rss_mib": round(max(samples) / MIB, 2) if samples else None,
     }
 
 

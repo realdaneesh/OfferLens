@@ -86,14 +86,16 @@ Synthetic training can be reproduced from a public clone with `python -m ml.trai
 ```powershell
 cd backend
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m scripts.release_probe
 cd ..\frontend
 npm test
 npm run lint
 npm run build
 npm run smoke:browser
+npm run smoke:production
 ```
 
-The browser smoke command runs local Chrome on Windows, checks desktop/mobile routes and JSON exports, and writes ignored screenshots to `screenshots/phase10b/`. Re-run `npm audit` and `python -m pip_audit` before public release. The current advisory review and unverified integrations are in [DEPLOYMENT.md](DEPLOYMENT.md).
+The release probe starts an isolated production-configured native worker, checks generated PDFs/images, API limits, MiniLM, rate limiting and 1/2/4/8/16-client text load, then writes aggregate measurements to [phase10c-local.json](backend/benchmarks/phase10c-local.json). The production browser smoke builds the real frontend and tests it against a local production-configured API through temporary self-signed HTTPS; it needs Chrome and Git OpenSSL on Windows. Screenshots are ignored under `screenshots/phase10c-production/`. Re-run `npm audit` and `python -m pip_audit -r requirements.txt` before public release. Container validation and current blockers are in [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Deployment and licensing
 

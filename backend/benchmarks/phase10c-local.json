@@ -1,0 +1,164 @@
+{
+  "scope": "Native Windows worker, not Docker; generated test documents only.",
+  "platform": "Windows-11-10.0.26100-SP0",
+  "logical_cpus": 12,
+  "startup_to_health_ms": 5634.71,
+  "ready_worker_rss_mib": 307.16,
+  "checks": {
+    "native_pdf": 200,
+    "model_status": "model",
+    "model_inference_ms": 20.99,
+    "scanned_pdf": {
+      "status": 503,
+      "method_or_code": "ocr_unavailable"
+    },
+    "image_ocr": {
+      "status": 503,
+      "method_or_code": "ocr_unavailable"
+    },
+    "text_size_status": 413,
+    "upload_size_status": 413,
+    "invalid_pdf_status": 422,
+    "allowed_cors": "https://offerlens.example",
+    "unlisted_cors_denied": true,
+    "private_sentinel_not_echoed": true,
+    "response_cache_control": "no-store"
+  },
+  "concurrency": [
+    {
+      "concurrency": 1,
+      "requests": 32,
+      "successes": 32,
+      "http_or_transport_errors": 0,
+      "model_responses": 32,
+      "status_counts": {
+        "200": 32
+      },
+      "fallback_counts": {},
+      "rules_only_responses": 0,
+      "model_response_fraction": 1.0,
+      "p50_ms": 178.35,
+      "p95_ms": 193.035,
+      "average_ms": 180.314,
+      "model_p95_ms": 193.035,
+      "model_inference_average_ms": 165.423,
+      "model_inference_p95_ms": 178.35,
+      "requests_per_second": 5.54,
+      "successful_requests_per_second": 5.54,
+      "model_responses_per_second": 5.54,
+      "worker_cpu_cores_used": 0.99,
+      "peak_sampled_worker_rss_mib": 313.37
+    },
+    {
+      "concurrency": 2,
+      "requests": 32,
+      "successes": 32,
+      "http_or_transport_errors": 0,
+      "model_responses": 32,
+      "status_counts": {
+        "200": 32
+      },
+      "fallback_counts": {},
+      "rules_only_responses": 0,
+      "model_response_fraction": 1.0,
+      "p50_ms": 217.318,
+      "p95_ms": 257.186,
+      "average_ms": 221.141,
+      "model_p95_ms": 257.186,
+      "model_inference_average_ms": 202.836,
+      "model_inference_p95_ms": 242.89,
+      "requests_per_second": 8.97,
+      "successful_requests_per_second": 8.97,
+      "model_responses_per_second": 8.97,
+      "worker_cpu_cores_used": 2.0,
+      "peak_sampled_worker_rss_mib": 315.5
+    },
+    {
+      "concurrency": 4,
+      "requests": 32,
+      "successes": 32,
+      "http_or_transport_errors": 0,
+      "model_responses": 32,
+      "status_counts": {
+        "200": 32
+      },
+      "fallback_counts": {},
+      "rules_only_responses": 0,
+      "model_response_fraction": 1.0,
+      "p50_ms": 419.585,
+      "p95_ms": 506.359,
+      "average_ms": 420.436,
+      "model_p95_ms": 506.359,
+      "model_inference_average_ms": 214.025,
+      "model_inference_p95_ms": 272.588,
+      "requests_per_second": 9.07,
+      "successful_requests_per_second": 9.07,
+      "model_responses_per_second": 9.07,
+      "worker_cpu_cores_used": 2.09,
+      "peak_sampled_worker_rss_mib": 316.81
+    },
+    {
+      "concurrency": 8,
+      "requests": 32,
+      "successes": 32,
+      "http_or_transport_errors": 0,
+      "model_responses": 31,
+      "status_counts": {
+        "200": 32
+      },
+      "fallback_counts": {
+        "model_busy": 1
+      },
+      "rules_only_responses": 1,
+      "model_response_fraction": 0.969,
+      "p50_ms": 835.184,
+      "p95_ms": 910.208,
+      "average_ms": 767.286,
+      "model_p95_ms": 910.43,
+      "model_inference_average_ms": 215.295,
+      "model_inference_p95_ms": 254.065,
+      "requests_per_second": 9.22,
+      "successful_requests_per_second": 9.22,
+      "model_responses_per_second": 8.93,
+      "worker_cpu_cores_used": 2.03,
+      "peak_sampled_worker_rss_mib": 316.98
+    },
+    {
+      "concurrency": 16,
+      "requests": 32,
+      "successes": 8,
+      "http_or_transport_errors": 24,
+      "model_responses": 7,
+      "status_counts": {
+        "200": 8,
+        "503": 24
+      },
+      "fallback_counts": {
+        "model_busy": 1
+      },
+      "rules_only_responses": 1,
+      "model_response_fraction": 0.219,
+      "p50_ms": 42.249,
+      "p95_ms": 711.71,
+      "average_ms": 165.27,
+      "model_p95_ms": 854.498,
+      "model_inference_average_ms": 222.363,
+      "model_inference_p95_ms": 244.511,
+      "requests_per_second": 34.72,
+      "successful_requests_per_second": 8.68,
+      "model_responses_per_second": 7.59,
+      "worker_cpu_cores_used": 2.09,
+      "peak_sampled_worker_rss_mib": 317.99
+    }
+  ],
+  "rate_limit": {
+    "statuses": [
+      200,
+      200,
+      200,
+      429
+    ],
+    "retry_after": "60"
+  },
+  "private_sentinel_absent_from_worker_logs": true
+}

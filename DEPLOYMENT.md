@@ -16,10 +16,12 @@ Provision the pinned, SHA-256-checked MiniLM assets from `backend/` before build
 cd backend
 .\.venv\Scripts\python.exe -m ml.download_model
 cd ..
+Copy-Item backend/.env.production.example backend/.env.production.local
+# Edit CORS_ORIGINS in backend/.env.production.local to the exact HTTPS frontend origin.
 docker build -f backend/Dockerfile -t offerlens-api:local .
 docker run --rm --name offerlens-api --read-only --tmpfs /tmp:rw,nosuid,size=512m `
   --cpus=2 --memory=1g --pids-limit=128 --security-opt no-new-privileges `
-  --env-file backend/.env.example -p 127.0.0.1:8000:8000 offerlens-api:local
+  --env-file backend/.env.production.local -p 127.0.0.1:8000:8000 offerlens-api:local
 ```
 
 Check `http://127.0.0.1:8000/health` and `docker inspect --format '{{.State.Health.Status}}' offerlens-api`. The Dockerfile installs Tesseract English and orientation data, loads the local classifier at build time, runs as UID 10001, disables Uvicorn access logs, and uses one worker so the model loads once. Runtime requests do not download model assets. The image includes third-party model license notices.
@@ -40,6 +42,54 @@ On an ARM64 host, build with `docker build --platform linux/arm64 -f backend/Doc
 
 ## Measured local capacity
 
+### Phase 10C release probe (native Windows, 1 January 2027)
+
+Run `cd backend; .\.venv\Scripts\python.exe -m scripts.release_probe` to repeat the generated-document checks and 32-request text batches. The aggregate-only output is [phase10c-local.json](backend/benchmarks/phase10c-local.json). This ran a fresh production-configured Uvicorn worker on Windows 11 with 12 logical CPUs, **not** in Docker. Startup to healthy response was **5.63 s**; warm worker RSS was **307.16 MiB**. A generated text PDF extracted successfully and the local MiniLM classified its text (`classification_status=model`, 20.99 ms reported inference). Windows Tesseract is absent: both scanned PDF and PNG OCR returned the expected `503 ocr_unavailable`, so actual OCR time and memory were **not measured in Phase 10C**.
+
+| Clients | Success / 32 | Model responses | Rules fallbacks | Success req/s | Mean / p95 response ms | CPU cores used | Peak RSS MiB |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 32 | 32 | 0 | 5.54 | 180 / 193 | 0.99 | 313.37 |
+| 2 | 32 | 32 | 0 | 8.97 | 221 / 257 | 2.00 | 315.50 |
+| 4 | 32 | 32 | 0 | 9.07 | 420 / 506 | 2.09 | 316.81 |
+| 8 | 32 | 31 | 1 `model_busy` | 9.22 | 767 / 910 | 2.03 | 316.98 |
+| 16 | 8; 24 HTTP 503 | 7 | 1 `model_busy` | 8.68 | 165 / 712 | 2.09 | 317.99 |
+
+At 16 clients, fast overload responses lower the overall mean; model-serving responses had 854 ms p95. The same probe confirmed `413` for excessive text and a >5 MiB PDF, `422` for malformed PDF, exact-origin CORS, `Cache-Control: no-store`, and [200, 200, 200, 429] with `Retry-After: 60` under a three-analysis-per-minute setting. The synthetic private sentinel was absent from API responses and captured worker logs. Backend tests cover sanitized `504` timeout response paths; a deliberately stalled PDF/OCR operation was not live-timed here. CPU is process CPU time divided by elapsed time, and RSS is sampled worker memory; image size and container resource use remain unmeasured. This benchmark is a different run from Phase 9, so its numbers are not a controlled before/after comparison.
+
+### Container verification when a Docker daemon is available
+
+Docker CLI is installed in this workspace, but Docker Desktop did not provide a daemon and WSL is absent. Consequently the image has **not** been built or started here. On Windows, first install/enable a supported Docker Desktop Linux-container backend and confirm `docker info` succeeds. From the repository root, with the model assets provisioned, copy `backend/.env.production.example` to ignored `backend/.env.production.local` and edit its exact HTTPS frontend origin:
+
+```powershell
+docker build -f backend/Dockerfile -t offerlens-api:10c .
+docker run --rm --name offerlens-api --read-only --tmpfs /tmp:rw,nosuid,size=512m `
+  --cpus=2 --memory=1g --pids-limit=128 --security-opt no-new-privileges `
+  --env-file backend/.env.production.local -e API_ANALYSIS_PER_MINUTE=10000 `
+  -e API_UPLOAD_PER_MINUTE=10000 -e API_GLOBAL_PER_MINUTE=10000 `
+  -p 127.0.0.1:8000:8000 offerlens-api:10c
+```
+
+In another terminal, run these checks from the repository root (substitute the actual allowed HTTPS origin):
+
+```powershell
+docker inspect --format '{{.State.Health.Status}}' offerlens-api
+docker exec offerlens-api tesseract --list-langs
+docker exec offerlens-api python -c "from pathlib import Path; from app.services.classifier import load_classifier; assert load_classifier(Path('/app/ml/artifacts/selected.joblib'), Path('/app/ml/assets/minilm'))"
+cd backend
+.\.venv\Scripts\python.exe -m scripts.release_probe --url http://127.0.0.1:8000 --origin https://offerlens.example --require-ocr --benchmark
+cd ..
+docker stats --no-stream offerlens-api
+docker inspect --format '{{.State.StartedAt}} {{.State.Health.Status}} {{.SizeRw}}' --size offerlens-api
+```
+
+The external probe asserts native PDF, scanned PDF and image OCR, model inference, bounds, CORS and no-store headers, then measures text throughput/latency/fallbacks at 1/2/4/8/16 clients. It cannot see container CPU/RAM; record `docker stats` during the batches and measure startup from container start to first healthy response. Repeat with ordinary production rate limits to verify `429`; repeat with a tighter `--cpus`/queue setting to check `503` overload, and record OCR timing with several generated scans. Inspect `docker logs` for document text and scan the built image/dependencies. Reset rate limits before opening public traffic. These steps are instructions for a future runtime, **not claimed results**.
+
+### Local production frontend integration
+
+`cd frontend; npm run smoke:production` built the actual Vite production bundle with an HTTPS API URL, served it through a temporary self-signed HTTPS proxy and started the backend in `APP_ENV=production` with an exact HTTPS CORS origin. Headless Chrome completed desktop and mobile landing, analysis, comparison, Company Check, export, route and console checks. Screenshots are under ignored `screenshots/phase10c-production/`. The certificate exception is confined to this local browser test; public TLS, Vercel hosting and an actual Docker backend were not exercised.
+
+### Prior Phase 9 capacity data
+
 The [Phase 9 benchmark data](backend/benchmarks/phase9.json) came from one local Windows 11 Uvicorn worker with an Intel CPU exposing 12 logical processors. Each text level sent 32 requests containing the same 20 synthetic clauses. Rates count successful responses. The baseline at four or more clients appears faster because most requests fell back to rules.
 
 | Text clients | Before model responses | Before successful req/s | After model responses | After success/failure | After successful req/s | After avg/p95 ms |
@@ -56,14 +106,14 @@ At 16 clients, fast 503 responses lower the overall mean. The optimized worker u
 
 The backend accepts exact HTTP(S) CORS origins only and requires HTTPS origins in production. Company Check validates public domains, uses bounded DNS/RDAP requests, and prevents private-address and redirect-based SSRF paths. API errors do not echo document contents. The archive branch `archive/supabase-phase10a` preserves the former account implementation locally; the active branch has no Supabase dependency, SQL migration or account route.
 
-The Phase 10A package audit found zero npm advisories and one unresolved Pillow 13.0.0 advisory, [CVE-2026-137940](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9), without a reported fix. Its reported trigger involves TIFF mode-I and ImageMath; OfferLens accepts PNG/JPEG/WebP and does not call ImageMath. Recheck before release. Source-derived evaluation paraphrases and raw example-level reports remain excluded from Git pending redistribution review. The supplied cinematic PNG assets need ownership/publication confirmation. A public source-code license has not been selected.
+The Phase 10C re-audit found **zero npm advisories** and one Pillow 13.0.0 advisory, [CVE-2026-137940](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9). The advisory database reported no available fix; [Pillow upstream](https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9) names 13.1.0 as patched, but that release was not available in the checked package index on 1 January 2027. Its reported trigger involves TIFF mode-I and ImageMath; OfferLens accepts PNG/JPEG/WebP and does not call ImageMath. Recheck and update Pillow when a fixed release is available. Source-derived evaluation paraphrases and raw example-level reports remain excluded from Git pending redistribution review. The supplied cinematic PNG assets need ownership/publication confirmation. A public source-code license has not been selected.
 
 ## Release smoke checklist
 
-1. Run `python -m unittest discover -s tests -v` from `backend/`, then `npm test`, `npm run lint`, `npm run build`, and `npm run smoke:browser` from `frontend/`. The browser script needs Chrome on Windows and writes ignored screenshots to `screenshots/phase10b/`. Re-run `npm audit`, `python -m pip_audit`, and scan the built Linux image.
+1. Run `python -m unittest discover -s tests -v` and `python -m scripts.release_probe` from `backend/`, then `npm test`, `npm run lint`, `npm run build`, `npm run smoke:browser`, and `npm run smoke:production` from `frontend/`. The browser scripts need Chrome on Windows; the production smoke script also needs Git OpenSSL and writes ignored screenshots to `screenshots/phase10c-production/`. Re-run `npm audit`, `python -m pip_audit -r requirements.txt`, and scan the built Linux image.
 2. On the actual ARM64 host, confirm non-root UID, `/health`, model startup, Tesseract languages, OCR, deterministic fallback with `ML_ENABLED=false`, and memory limits.
 3. Through HTTPS, test PDF and image upload, OCR correction, evidence highlighting, Company Check, comparison of three offers, and JSON exports with and without evidence excerpts.
 4. Reload each active route at desktop and mobile widths. Confirm old account routes are 404, no Supabase bundle/config/network calls occur, and no offer text enters localStorage or sessionStorage.
 5. Send synthetic sensitive sentinel text through the API, inspect proxy logs and temporary storage, and verify that the server does not persist the document.
 
-Current blockers: Docker is unavailable in this workspace, so the image and native ARM64 runtime are unverified; the real Tesseract integration test skips without a local executable; public asset and source-derived dataset rights still need review; the unresolved Pillow advisory needs a release-time decision. No deployment, GitHub push or paid resource creation has occurred.
+Current blockers: Docker Desktop has no available daemon and WSL is absent in this workspace, so image build, container health, container OCR/MiniLM and ARM64 runtime remain unverified; the real Tesseract integration test skips without a local executable; public asset and source-derived dataset rights and a source license need review; the unresolved Pillow advisory needs a release-time decision. Live TLS/hosting, reverse-proxy body/logging controls and production edge rate limits also remain unverified. No deployment, GitHub push or paid resource creation has occurred.

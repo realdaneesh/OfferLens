@@ -12,6 +12,7 @@
     "lint": "eslint .",
     "test": "node --experimental-strip-types --test",
     "smoke:browser": "node scripts/browser-release-smoke.mjs",
+    "smoke:production": "node scripts/production-integration-smoke.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

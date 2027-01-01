@@ -5,10 +5,10 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 
-const site = 'http://127.0.0.1:5173'
-const api = 'http://127.0.0.1:8000/health'
+const site = process.env.OFFERLENS_SITE_URL ?? 'http://127.0.0.1:5173'
+const api = process.env.OFFERLENS_HEALTH_URL ?? 'http://127.0.0.1:8000/health'
 const root = resolve(import.meta.dirname, '../..')
-const outputs = join(root, 'screenshots', 'phase10b')
+const outputs = process.env.OFFERLENS_SCREENSHOT_DIR ?? join(root, 'screenshots', 'phase10b')
 const profile = await mkdtemp(join(tmpdir(), 'offerlens-phase2-chrome-'))
 const downloads = join(profile, 'downloads')
 const children = []
@@ -47,10 +47,11 @@ try {
     start(process.execPath, [join(root, 'frontend', 'node_modules', 'vite', 'bin', 'vite.js'), '--host', '127.0.0.1', '--port', '5173'], join(root, 'frontend'))
   }
   for (const url of [site, api]) await until(url, async () => (await fetch(url)).ok)
-  console.log('Development frontend and backend are running.')
+  console.log('Frontend and backend are running.')
 
-  start('C:/Program Files/Google/Chrome/Application/chrome.exe', [
-    '--headless', '--no-first-run', '--disable-background-networking',
+  start(process.env.OFFERLENS_BROWSER_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', [
+    '--headless', '--no-first-run', '--disable-background-networking', '--disable-gpu', '--no-sandbox',
+    ...(process.env.OFFERLENS_LOCAL_SELF_SIGNED === '1' ? ['--ignore-certificate-errors'] : []),
     '--remote-debugging-port=0', '--user-data-dir=' + profile, 'about:blank',
   ], '.')
   const port = await until('Chrome debugger', async () => (await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).split(/\r?\n/)[0])
@@ -80,9 +81,10 @@ try {
   })
   function send(method, params = {}) {
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error('CDP timed out: ' + method)), 10000)
-      pending.set(++id, { resolve, reject, timer })
-      socket.send(JSON.stringify({ id, method, params }))
+      const commandId = ++id
+      const timer = setTimeout(() => { pending.delete(commandId); reject(new Error('CDP timed out: ' + method)) }, 30000)
+      pending.set(commandId, { resolve, reject, timer })
+      socket.send(JSON.stringify({ id: commandId, method, params }))
     })
   }
   async function evaluate(expression) {
@@ -195,7 +197,6 @@ try {
   assert.deepEqual(exceptions, [])
   assert.deepEqual(errors, [])
   console.log('Account-free routes, analysis, exports, Company Check, comparison, mobile widths and console passed.')
-  await Promise.race([send('Browser.close'), delay(500)]).catch(() => {})
   await Promise.race([send('Browser.close'), delay(500)]).catch(() => {})
 } finally {
   socket?.close()

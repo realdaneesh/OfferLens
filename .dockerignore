@@ -7,6 +7,8 @@ frontend
 screenshots
 backend/.venv
 backend/tests
+backend/scripts
+backend/benchmarks
 backend/ml/data
 backend/ml/*.py
 backend/ml/*.json
