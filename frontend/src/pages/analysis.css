@@ -1,0 +1,95 @@
+.analysis-input { max-width: 760px; margin-top: 0; }
+.input-modes { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+.input-modes button {
+  min-height: 42px;
+  padding: 7px 13px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.input-modes button:hover, .input-modes [aria-pressed="true"] { color: var(--accent); border-color: #a58351; }
+.input-modes [aria-pressed="true"] { background: #2c2426; }
+
+.drop-target { border: 1px dashed #807078; border-radius: 9px; background: #11131e; }
+.drop-target[data-dragging="true"], .drop-target:hover { border-color: var(--accent); background: #201c23; }
+.drop-label { min-height: 118px; display: grid; place-content: center; justify-items: center; gap: 5px; padding: 16px; text-align: center; cursor: pointer; border-radius: inherit; }
+.drop-label svg { color: var(--accent); }
+.drop-label span, .analysis-input .analysis-input-note, .file-summary p, .text-input p { font-size: 14px; color: var(--muted); }
+.drop-target input:focus-visible + .drop-label { outline: 2px solid var(--accent); outline-offset: 4px; }
+.file-preview { margin-top: 14px; border: 1px solid var(--border); border-radius: 8px; background: #11131e; }
+.file-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; }
+.file-summary > svg { color: var(--accent); flex: none; }
+.file-summary > div:nth-child(2) { flex: 1 1 150px; min-width: 0; overflow-wrap: anywhere; }
+.file-summary p { margin: 0; }
+.file-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+.pdf-preview { padding: 8px 12px; border-top: 1px solid var(--border); }
+.pdf-preview summary { cursor: pointer; font-weight: 700; }
+.pdf-preview object { display: block; width: 100%; height: min(60vh, 460px); margin-block: 8px; border: 1px solid var(--border); border-radius: 6px; }
+.pdf-preview .evidence-link { margin-block: 7px; }
+.text-input { display: grid; gap: 7px; }
+.text-input label { font-weight: 700; }
+.text-input textarea {
+  width: 100%;
+  min-height: 165px;
+  max-height: 60vh;
+  resize: vertical;
+  padding: 12px;
+  border: 1px solid #6e636d;
+  border-radius: 8px;
+  color: var(--ink);
+  background: #11131e;
+  line-height: 1.55;
+}
+.text-input p { margin: 0; }
+.analysis-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 16px; margin-top: 17px; }
+.analysis-actions button:disabled { opacity: 0.82; }
+.analysis-input .analysis-input-note { margin: 12px 0 0; }
+.analysis-input .analysis-error, .analysis-notice { margin: 14px 0 0; padding: 10px 12px; border: 1px solid #8e6946; border-radius: 7px; color: #ffe1ad; background: #2b2224; }
+.analysis-spinner { animation: analysis-spin 1s linear infinite; }
+@keyframes analysis-spin { to { transform: rotate(360deg); } }
+
+.analysis-report { margin-top: 38px; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+.analysis-report header h2 { margin-block: 8px; font-size: clamp(32px, 3.5vw, 53px); font-weight: 800; line-height: 1.1; letter-spacing: -0.05em; }
+.analysis-report header h2:focus { outline: none; }
+.analysis-report > section { margin-top: 22px; }
+.analysis-report h3 { font-size: clamp(20px, 2vw, 25px); font-weight: 800; letter-spacing: -0.025em; }
+.analysis-report h4, .analysis-value { font-weight: 800; font-size: 19px; line-height: 1.35; }
+.analysis-report h3 + .report-note { margin-top: 7px; color: var(--muted); }
+.analysis-details, .analysis-findings { margin-top: 11px; }
+.analysis-details dd { margin-top: 7px; }
+.analysis-findings { display: grid; gap: 10px; }
+.analysis-findings blockquote:first-child { margin-top: 0; }
+.analysis-question { margin-top: 8px; }
+.analysis-question strong { color: var(--accent); margin-right: 4px; }
+.evidence-link { display: inline-flex; align-items: center; gap: 5px; min-height: 30px; color: var(--accent); font-size: 14px; font-weight: 750; text-align: left; }
+.evidence-link:hover { text-decoration: underline; }
+.analysis-findings .evidence-link { margin-top: 5px; }
+.important-clauses > .report-note { margin-block: 9px; color: var(--muted); }
+.obligation-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px 16px; margin-block: 12px 4px; }
+.obligation-details dt { color: var(--muted); font-size: 13px; font-weight: 700; }
+.obligation-details dd .evidence-link { margin-top: 0; white-space: pre-wrap; }
+.source-text { margin-top: 10px; max-height: 380px; overflow: auto; padding: 14px; border: 1px solid var(--border); border-radius: 8px; background: #11131e; white-space: pre-wrap; line-height: 1.65; }
+.source-text mark { background: var(--accent); color: #171824; border-radius: 2px; }
+.source-text mark:focus-visible { outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .analysis-spinner { animation: none; }
+}
+
+.pdf-preview img { display: block; width: auto; max-width: 100%; max-height: min(60vh, 460px); margin: 8px auto; object-fit: contain; }
+.document-review { margin-top: 22px; padding-top: 17px; border-top: 1px solid var(--border); }
+.document-review h2:focus { outline: none; }
+.document-review > p { margin-block: 9px; }
+.review-page-controls { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 12px; margin-block: 15px 9px; }
+.review-page-controls label { display: grid; flex: 1 1 185px; min-width: 0; gap: 4px; font-weight: 700; }
+.review-page-controls select { width: 100%; min-height: 40px; padding: 6px 9px; border: 1px solid #6e636d; border-radius: 7px; background: #11131e; color: var(--ink); }
+.document-review .text-input { margin-top: 10px; }
+
+.clause-classifications details { margin-top: 9px; }
+.clause-classifications summary { color: var(--accent); cursor: pointer; font-weight: 700; }
+.clause-classifications > .report-note { margin-block: 7px; color: var(--muted); }
+.clause-classifications ul { padding: 0; list-style: none; }
+.clause-classifications li + li { margin-top: 0; }
+.clause-labels { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 7px; }
+.clause-labels span { padding: 2px 8px; border: 1px solid var(--border); border-radius: 5px; color: var(--ink); font-size: 13px; }

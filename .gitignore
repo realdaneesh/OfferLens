@@ -1,0 +1,44 @@
+# Local configuration
+.env
+.env.*
+!.env.example
+!.env.production.example
+
+# Frontend
+node_modules/
+.npm-cache/
+dist/
+*.tsbuildinfo
+
+# Local documents and generated research output
+uploads/
+documents/
+private/
+tmp/
+temp/
+*.pdf
+*.docx
+*.odt
+screenshots/
+design-qa.md
+backend/ml/data/independent/
+backend/ml/evaluation*.json
+backend/ml/assets/minilm/
+backend/ml/artifacts/tfidf.joblib
+backend/ml/artifacts/minilm.joblib
+backend/ml/artifacts/hybrid.joblib
+
+# Workspace tooling, not project source
+.github/modernize/.runtime/
+
+# Backend
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+
+# Local tools and OS metadata
+*.log
+.DS_Store
+Thumbs.db

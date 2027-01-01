@@ -1,0 +1,352 @@
+{
+  "date": "2027-01-01",
+  "baseline": {
+    "model": "minilm",
+    "workers": 1,
+    "clauses_per_request": 20,
+    "scope": "Local HTTP analysis of synthetic text. OCR and extraction are excluded.",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "logical_cpus": 12,
+    "ready_worker_rss_mib": 289.66,
+    "scenarios": [
+      {
+        "concurrency": 1,
+        "requests": 32,
+        "successes": 32,
+        "http_or_transport_errors": 0,
+        "model_responses": 32,
+        "status_counts": {
+          "200": 32
+        },
+        "rules_only_responses": 0,
+        "model_response_fraction": 1.0,
+        "p50_ms": 244.122,
+        "p95_ms": 344.42,
+        "average_ms": 255.709,
+        "model_p95_ms": 344.42,
+        "requests_per_second": 3.91,
+        "model_responses_per_second": 3.91,
+        "worker_cpu_cores_used": 1.02,
+        "peak_sampled_worker_rss_mib": 296.27
+      },
+      {
+        "concurrency": 2,
+        "requests": 32,
+        "successes": 32,
+        "http_or_transport_errors": 0,
+        "model_responses": 32,
+        "status_counts": {
+          "200": 32
+        },
+        "rules_only_responses": 0,
+        "model_response_fraction": 1.0,
+        "p50_ms": 306.016,
+        "p95_ms": 425.759,
+        "average_ms": 306.877,
+        "model_p95_ms": 425.759,
+        "requests_per_second": 6.43,
+        "model_responses_per_second": 6.43,
+        "worker_cpu_cores_used": 1.93,
+        "peak_sampled_worker_rss_mib": 302.7
+      },
+      {
+        "concurrency": 4,
+        "requests": 32,
+        "successes": 32,
+        "http_or_transport_errors": 0,
+        "model_responses": 4,
+        "status_counts": {
+          "200": 32
+        },
+        "rules_only_responses": 28,
+        "model_response_fraction": 0.125,
+        "p50_ms": 37.94,
+        "p95_ms": 323.231,
+        "average_ms": 75.455,
+        "model_p95_ms": 396.765,
+        "requests_per_second": 50.66,
+        "model_responses_per_second": 6.33,
+        "worker_cpu_cores_used": 2.57,
+        "peak_sampled_worker_rss_mib": 304.74
+      },
+      {
+        "concurrency": 8,
+        "requests": 32,
+        "successes": 32,
+        "http_or_transport_errors": 0,
+        "model_responses": 4,
+        "status_counts": {
+          "200": 32
+        },
+        "rules_only_responses": 28,
+        "model_response_fraction": 0.125,
+        "p50_ms": 110.363,
+        "p95_ms": 370.219,
+        "average_ms": 144.958,
+        "model_p95_ms": 450.031,
+        "requests_per_second": 50.04,
+        "model_responses_per_second": 6.26,
+        "worker_cpu_cores_used": 2.44,
+        "peak_sampled_worker_rss_mib": 305.03
+      },
+      {
+        "concurrency": 16,
+        "requests": 32,
+        "successes": 32,
+        "http_or_transport_errors": 0,
+        "model_responses": 4,
+        "status_counts": {
+          "200": 32
+        },
+        "rules_only_responses": 28,
+        "model_response_fraction": 0.125,
+        "p50_ms": 232.382,
+        "p95_ms": 474.662,
+        "average_ms": 260.895,
+        "model_p95_ms": 490.641,
+        "requests_per_second": 44.07,
+        "model_responses_per_second": 5.51,
+        "worker_cpu_cores_used": 2.28,
+        "peak_sampled_worker_rss_mib": 305.34
+      }
+    ]
+  },
+  "optimized": {
+    "model": "minilm",
+    "workers": 1,
+    "clauses_per_request": 20,
+    "scope": "Concurrent synthetic HTTP text analysis plus separate sequential and concurrent synthetic scanned-PDF OCR.",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "logical_cpus": 12,
+    "ready_worker_rss_mib": 292.21,
+    "scenarios": [
+      {
+        "concurrency": 1,
+        "requests": 32,
+        "successes": 32,
+        "http_or_transport_errors": 0,
+        "model_responses": 32,
+        "status_counts": {
+          "200": 32
+        },
+        "fallback_counts": {},
+        "rules_only_responses": 0,
+        "model_response_fraction": 1.0,
+        "p50_ms": 243.479,
+        "p95_ms": 370.063,
+        "average_ms": 260.909,
+        "model_p95_ms": 370.063,
+        "model_inference_average_ms": 242.247,
+        "model_inference_p95_ms": 348.162,
+        "requests_per_second": 3.83,
+        "successful_requests_per_second": 3.83,
+        "model_responses_per_second": 3.83,
+        "worker_cpu_cores_used": 0.99,
+        "peak_sampled_worker_rss_mib": 299.14
+      },
+      {
+        "concurrency": 2,
+        "requests": 32,
+        "successes": 32,
+        "http_or_transport_errors": 0,
+        "model_responses": 32,
+        "status_counts": {
+          "200": 32
+        },
+        "fallback_counts": {},
+        "rules_only_responses": 0,
+        "model_response_fraction": 1.0,
+        "p50_ms": 291.304,
+        "p95_ms": 400.855,
+        "average_ms": 294.046,
+        "model_p95_ms": 400.855,
+        "model_inference_average_ms": 272.768,
+        "model_inference_p95_ms": 374.338,
+        "requests_per_second": 6.74,
+        "successful_requests_per_second": 6.74,
+        "model_responses_per_second": 6.74,
+        "worker_cpu_cores_used": 2.02,
+        "peak_sampled_worker_rss_mib": 305.77
+      },
+      {
+        "concurrency": 4,
+        "requests": 32,
+        "successes": 32,
+        "http_or_transport_errors": 0,
+        "model_responses": 32,
+        "status_counts": {
+          "200": 32
+        },
+        "fallback_counts": {},
+        "rules_only_responses": 0,
+        "model_response_fraction": 1.0,
+        "p50_ms": 552.645,
+        "p95_ms": 681.006,
+        "average_ms": 555.016,
+        "model_p95_ms": 681.006,
+        "model_inference_average_ms": 284.125,
+        "model_inference_p95_ms": 347.482,
+        "requests_per_second": 6.83,
+        "successful_requests_per_second": 6.83,
+        "model_responses_per_second": 6.83,
+        "worker_cpu_cores_used": 2.17,
+        "peak_sampled_worker_rss_mib": 306.45
+      },
+      {
+        "concurrency": 8,
+        "requests": 32,
+        "successes": 32,
+        "http_or_transport_errors": 0,
+        "model_responses": 30,
+        "status_counts": {
+          "200": 32
+        },
+        "fallback_counts": {
+          "model_busy": 2
+        },
+        "rules_only_responses": 2,
+        "model_response_fraction": 0.938,
+        "p50_ms": 1077.713,
+        "p95_ms": 1522.024,
+        "average_ms": 1051.958,
+        "model_p95_ms": 1527.897,
+        "model_inference_average_ms": 302.222,
+        "model_inference_p95_ms": 453.082,
+        "requests_per_second": 6.87,
+        "successful_requests_per_second": 6.87,
+        "model_responses_per_second": 6.44,
+        "worker_cpu_cores_used": 1.92,
+        "peak_sampled_worker_rss_mib": 307.57
+      },
+      {
+        "concurrency": 16,
+        "requests": 32,
+        "successes": 8,
+        "http_or_transport_errors": 24,
+        "model_responses": 8,
+        "status_counts": {
+          "200": 8,
+          "503": 24
+        },
+        "fallback_counts": {},
+        "rules_only_responses": 0,
+        "model_response_fraction": 0.25,
+        "p50_ms": 45.245,
+        "p95_ms": 963.721,
+        "average_ms": 204.593,
+        "model_p95_ms": 1135.318,
+        "model_inference_average_ms": 277.127,
+        "model_inference_p95_ms": 306.792,
+        "requests_per_second": 27.58,
+        "successful_requests_per_second": 6.89,
+        "model_responses_per_second": 6.89,
+        "worker_cpu_cores_used": 1.98,
+        "peak_sampled_worker_rss_mib": 307.68
+      }
+    ],
+    "synthetic_ocr": [
+      {
+        "status": 200,
+        "response_ms": 2453.482,
+        "ocr_ms": 2078.922
+      },
+      {
+        "status": 200,
+        "response_ms": 2379.142,
+        "ocr_ms": 2137.107
+      },
+      {
+        "status": 200,
+        "response_ms": 2482.785,
+        "ocr_ms": 2213.399
+      }
+    ],
+    "ocr_peak_sampled_worker_rss_mib": 429.34,
+    "concurrent_ocr": [
+      {
+        "concurrency": 1,
+        "requests": 8,
+        "successes": 8,
+        "failed_requests": 0,
+        "status_counts": {
+          "200": 8
+        },
+        "average_ms": 2356.494,
+        "p95_ms": 2411.512,
+        "ocr_average_ms": 2127.636,
+        "ocr_p95_ms": 2164.756,
+        "requests_per_second": 0.42,
+        "successful_requests_per_second": 0.42,
+        "peak_sampled_process_tree_rss_mib": 433.0
+      },
+      {
+        "concurrency": 2,
+        "requests": 8,
+        "successes": 8,
+        "failed_requests": 0,
+        "status_counts": {
+          "200": 8
+        },
+        "average_ms": 2486.342,
+        "p95_ms": 2620.434,
+        "ocr_average_ms": 2212.407,
+        "ocr_p95_ms": 2278.024,
+        "requests_per_second": 0.79,
+        "successful_requests_per_second": 0.79,
+        "peak_sampled_process_tree_rss_mib": 553.64
+      },
+      {
+        "concurrency": 4,
+        "requests": 8,
+        "successes": 8,
+        "failed_requests": 0,
+        "status_counts": {
+          "200": 8
+        },
+        "average_ms": 4560.275,
+        "p95_ms": 5297.232,
+        "ocr_average_ms": 2310.887,
+        "ocr_p95_ms": 2396.491,
+        "requests_per_second": 0.76,
+        "successful_requests_per_second": 0.76,
+        "peak_sampled_process_tree_rss_mib": 554.72
+      },
+      {
+        "concurrency": 8,
+        "requests": 8,
+        "successes": 4,
+        "failed_requests": 4,
+        "status_counts": {
+          "200": 4,
+          "503": 4
+        },
+        "average_ms": 2000.056,
+        "p95_ms": 5293.247,
+        "ocr_average_ms": 2341.14,
+        "ocr_p95_ms": 2397.325,
+        "requests_per_second": 1.48,
+        "successful_requests_per_second": 0.74,
+        "peak_sampled_process_tree_rss_mib": 554.88
+      },
+      {
+        "concurrency": 16,
+        "requests": 16,
+        "successes": 4,
+        "failed_requests": 12,
+        "status_counts": {
+          "200": 4,
+          "503": 12
+        },
+        "average_ms": 1037.757,
+        "p95_ms": 5298.532,
+        "ocr_average_ms": 2384.908,
+        "ocr_p95_ms": 2447.609,
+        "requests_per_second": 2.94,
+        "successful_requests_per_second": 0.74,
+        "peak_sampled_process_tree_rss_mib": 555.7
+      }
+    ]
+  }
+}
